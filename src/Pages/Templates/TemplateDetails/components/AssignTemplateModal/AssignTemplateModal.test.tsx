@@ -11,6 +11,7 @@ import {
   defaultSystemsListItem,
   versionLockedSystemsListItem,
   satelliteManagedSystemsListItem,
+  imageModeSystemsListItem,
   defaultEUSupportTemplateItem,
   defaultTemplateItem,
 } from 'testingHelpers';
@@ -197,6 +198,23 @@ it('prevents assigning a template when more than 1000 systems are selected', asy
       `Cannot assign a template to more than ${TEMPLATE_SYSTEMS_UPDATE_LIMIT} systems at a time.`,
     ),
   ).toBeInTheDocument();
+});
+
+it('prevents selection of image mode systems and shows warning icon', async () => {
+  mockSystemsList([defaultSystemsListItem, imageModeSystemsListItem]);
+
+  render(<AssignTemplateModal />);
+
+  await waitForRows(3); // 1 header + 2 data rows
+
+  expect(screen.getByText('14867.host.example.com')).toBeInTheDocument();
+  expect(screen.getByText('88321.host.example.com')).toBeInTheDocument();
+
+  expect(screen.getByRole('checkbox', { name: 'Select row 0' })).toBeEnabled();
+  expect(screen.getByRole('checkbox', { name: 'Select row 1' })).toBeDisabled();
+
+  // Warning icon should be present for image mode system
+  expectIconInRowWith('system-list-warning-icon', '88321.host.example.com');
 });
 
 it('shows info icon and tooltip for version-locked systems with extended release template', async () => {

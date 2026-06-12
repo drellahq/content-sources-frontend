@@ -141,11 +141,18 @@ const SystemListView = ({
     [systemsList],
   );
 
+  const imageModeSystems = useMemo(
+    () => systemsList.filter((system) => system.attributes.image_mode).map(({ id }) => id),
+    [systemsList],
+  );
+
   const allVersionLocked = versionLockedSystems.length === systemsList.length;
   const allSatellite = satelliteSystems.length === systemsList.length;
+  const allImageMode = imageModeSystems.length === systemsList.length;
 
-  // True when at least some systems on the page have a compatible release version and are not satellite-managed
-  const canEnableAssignButton = !allSatellite && (templateUsesExtendedSupport || !allVersionLocked);
+  // True when at least some systems on the page have a compatible release version, are not satellite-managed, and are not in image mode
+  const canEnableAssignButton =
+    !allSatellite && !allImageMode && (templateUsesExtendedSupport || !allVersionLocked);
 
   // Systems that are compatible with the template, not satellite-managed, and not already assigned
   const selectableSystems = useMemo(

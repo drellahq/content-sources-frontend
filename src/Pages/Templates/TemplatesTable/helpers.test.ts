@@ -1,7 +1,9 @@
 import { LifecycleItem, RoadmapLifecycleResponse } from 'services/Roadmap/RoadmapApi';
 import {
+  canAssignSystemToTemplate,
   describeOSVersionDropdownItem,
   getRedHatCoreRepoUrls,
+  isImageModeSystem,
   isMinorVersionOfMajor,
   extractMinorVersion,
   isArchManuallyDisabled,
@@ -97,6 +99,30 @@ describe('isArchManuallyDisabled', () => {
 
   it('does not disable x86_64 for non-EUS version 9', () => {
     expect(isArchManuallyDisabled('x86_64', E4S, '9')).toBe(false);
+  });
+});
+
+describe('isImageModeSystem', () => {
+  it('returns true when system is in image mode', () => {
+    expect(isImageModeSystem(true)).toBe(true);
+  });
+
+  it('returns false when system is not in image mode', () => {
+    expect(isImageModeSystem(false)).toBe(false);
+  });
+});
+
+describe('canAssignSystemToTemplate', () => {
+  it('rejects image mode systems', () => {
+    expect(canAssignSystemToTemplate('', false, true, false, true)).toBe(false);
+  });
+
+  it('rejects image mode systems even with extended support templates', () => {
+    expect(canAssignSystemToTemplate('', false, true, true, true)).toBe(false);
+  });
+
+  it('allows non-image-mode systems that are otherwise assignable', () => {
+    expect(canAssignSystemToTemplate('', false, true, false, false)).toBe(true);
   });
 });
 
