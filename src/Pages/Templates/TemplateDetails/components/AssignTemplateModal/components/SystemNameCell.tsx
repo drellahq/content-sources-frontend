@@ -9,7 +9,7 @@ import { isVersionLockedSystem } from '../../../../TemplatesTable/helpers';
 import { TEMPLATES_DOCS_URL } from '../../../../TemplatesTable/constants';
 
 type Props = Pick<SystemItem, 'id'> &
-  Pick<SystemItem['attributes'], 'display_name' | 'rhsm' | 'satellite_managed'> & {
+  Pick<SystemItem['attributes'], 'display_name' | 'rhsm' | 'satellite_managed' | 'image_mode'> & {
     basePath: string;
     isExtendedSupportTemplate: boolean;
   };
@@ -29,6 +29,7 @@ export default function SystemNameCell({
   rhsm,
   basePath,
   satellite_managed,
+  image_mode,
   isExtendedSupportTemplate,
 }: Props) {
   const name = (
@@ -52,6 +53,14 @@ export default function SystemNameCell({
       key: 'satellite-managed-warning',
       title: 'This system is managed by Satellite',
       description: 'Systems managed by Satellite cannot be associated with a template.',
+    });
+  }
+
+  if (image_mode) {
+    warnings.push({
+      key: 'image-mode-warning',
+      title: 'This system is in image mode',
+      description: 'Templates cannot be used on image mode systems.',
     });
   }
 

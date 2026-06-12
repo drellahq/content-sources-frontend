@@ -146,16 +146,22 @@ export default function AddSystemModal() {
     [systemsList],
   );
 
+  const imageModeSystems = useMemo(
+    () => systemsList.filter((system) => system.attributes.image_mode).map(({ id }) => id),
+    [systemsList],
+  );
+
   const allSystemsAreVersionLocked = versionLockedSystems.length === systemsList.length;
+  const allSystemsAreImageMode = imageModeSystems.length === systemsList.length;
 
   // A state for when the "Select All" toggle checkbox is checked
   const isPageSelected = useMemo(() => {
     if (allSystemsAreVersionLocked) return false;
 
-    // Get all systems that can actually be selected (not version-locked and not already assigned)
+    // Get all systems that can actually be selected (not version-locked, not satellite-managed, not image mode, and not already assigned)
     const selectableSystems = systemsList.filter(
-      ({ attributes: { template_uuid, rhsm } }) =>
-        template_uuid !== uuid && !isVersionLockedSystem(rhsm),
+      ({ attributes: { template_uuid, rhsm, satellite_managed, image_mode } }) =>
+        template_uuid !== uuid && !isVersionLockedSystem(rhsm) && !satellite_managed && !image_mode,
     );
 
     if (selectableSystems.length === 0) return false;
@@ -257,9 +263,11 @@ export default function AddSystemModal() {
           ...prev,
           ...systemsList
             .filter(
-              ({ attributes: { template_uuid, rhsm } }) =>
-                // Filter out version-locked systems as they cannot be assigned to standard templates
-                template_uuid !== uuid && !isVersionLockedSystem(rhsm),
+              ({ attributes: { template_uuid, rhsm, satellite_managed, image_mode } }) =>
+                template_uuid !== uuid &&
+                !isVersionLockedSystem(rhsm) &&
+                !satellite_managed &&
+                !image_mode,
             )
             .map(({ id }) => id),
         ]),
@@ -478,6 +486,7 @@ export default function AddSystemModal() {
               isDisabled={
                 isAdding ||
                 allSystemsAreVersionLocked ||
+                allSystemsAreImageMode ||
                 !selected.length ||
                 (!template?.rhsm_environment_created &&
                   template?.last_update_task?.status !== 'completed')

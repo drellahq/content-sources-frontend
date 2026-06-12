@@ -51,6 +51,8 @@ export const getRedHatCoreRepoUrls = (
  */
 export const isVersionLockedSystem = (rhsm: string) => !!rhsm;
 
+export const isImageModeSystem = (imageMode: boolean) => imageMode;
+
 /** Checks if a template uses extended support (EUS or E4S) based on its configuration. */
 export const isExtendedSupportTemplate = (
   extended_release?: string,
@@ -62,9 +64,11 @@ export const canAssignSystemToTemplate = (
   satelliteManaged: boolean,
   notAlreadyAssigned: boolean,
   templateUsesExtendedSupport: boolean,
+  imageMode: boolean = false,
 ) =>
   notAlreadyAssigned &&
   !satelliteManaged &&
+  !isImageModeSystem(imageMode) &&
   // Standard templates: can only be assigned to rolling release systems (not version-locked)
   // Extended support templates: can be assigned to any system (version-locked or rolling)
   (templateUsesExtendedSupport || !isVersionLockedSystem(rhsm));

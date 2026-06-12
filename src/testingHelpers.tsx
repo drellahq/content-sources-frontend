@@ -511,6 +511,7 @@ export const defaultSystemsListItem: SystemItem = {
     created: '2024-07-12T21:10:37.142509Z',
     stale: true,
     satellite_managed: false,
+    image_mode: false,
     built_pkgcache: false,
     packages_installable: 0,
     packages_applicable: 0,
@@ -551,6 +552,19 @@ export const satelliteManagedSystemsListItem: SystemItem = {
     display_name: '69204.host.example.com',
     rhsm: '',
     satellite_managed: true,
+    template_name: '',
+    template_uuid: '',
+  },
+  type: 'system',
+};
+
+export const imageModeSystemsListItem: SystemItem = {
+  id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  attributes: {
+    ...defaultSystemsListItem.attributes,
+    display_name: '88321.host.example.com',
+    rhsm: '',
+    image_mode: true,
     template_name: '',
     template_uuid: '',
   },

@@ -124,6 +124,7 @@ export default function SystemListTable({
                     template_uuid,
                     rhsm,
                     satellite_managed,
+                    image_mode,
                   },
                 },
                 rowIndex,
@@ -144,6 +145,7 @@ export default function SystemListTable({
                         satellite_managed,
                         template_uuid !== uuid,
                         isExtendedSupportTemplate,
+                        image_mode,
                       ),
                       onSelect: () => setSelected(id),
                       isSelected: selected.has(id) || template_uuid === uuid,
@@ -156,6 +158,7 @@ export default function SystemListTable({
                       rhsm={rhsm}
                       basePath={basePath}
                       satellite_managed={satellite_managed}
+                      image_mode={image_mode}
                       isExtendedSupportTemplate={isExtendedSupportTemplate}
                     />
                   </Td>
